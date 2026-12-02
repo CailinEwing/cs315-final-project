@@ -29,7 +29,7 @@ Useful references:
 2. In the SQL Editor, open and run
    `supabase/migrations/202611020001_initial_gridiron_schema.sql`.
 3. For sample data, run `supabase/seed.sql` in the SQL Editor.
-4. Open Table Editor and confirm `players` has two rows. In SQL Editor run:
+4. Open Table Editor and confirm `players` has five rows. In SQL Editor run:
 
    ```sql
    select * from public.player_season_totals
@@ -76,16 +76,16 @@ $env:DATABASE_URL = 'YOUR_SUPABASE_POSTGRES_CONNECTION_STRING'
 py scripts/import_nflverse.py 2024
 ```
 
-By default only quarterbacks are imported, which keeps the MVP small. Add
-`--all-positions` when the group is ready for RB/WR comparisons. Re-running the
-command updates existing rows instead of duplicating them.
+By default quarterbacks, running backs, wide receivers, and tight ends are
+imported. Add `--all-positions` to import every position. Re-running the command
+updates existing rows instead of duplicating them.
 
 The nflverse season-summary CSV currently names the player's team column
 `recent_team`. The importer also accepts the older `team` name for compatibility.
 
 ## Queries for the Flask API
 
-List quarterbacks for a season:
+List players at any supported position for a season (QB, RB, WR, or TE):
 
 ```sql
 select player_id, display_name, teams

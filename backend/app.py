@@ -18,6 +18,8 @@ load_dotenv()
 app = Flask(__name__)
 CORS(app)
 
+SUPPORTED_POSITIONS = {"QB", "RB", "WR", "TE"}
+
 
 @app.get("/api/players")
 def get_players():
@@ -27,6 +29,10 @@ def get_players():
 
     if not re.fullmatch(r"[A-Z]{1,3}", position):
         return jsonify({"error": "position must be 1-3 letters"}), 400
+    if position not in SUPPORTED_POSITIONS:
+        return jsonify({
+            "error": "position must be one of QB, RB, WR, or TE",
+        }), 400
 
     try:
         season = int(season_text)
@@ -46,7 +52,21 @@ def get_players():
           display_name,
           position,
           teams,
-          season
+          season,
+          games,
+          completions,
+          attempts,
+          completion_percentage,
+          passing_yards,
+          passing_tds,
+          passing_interceptions,
+          carries,
+          rushing_yards,
+          rushing_tds,
+          targets,
+          receptions,
+          receiving_yards,
+          receiving_tds
         from public.player_season_totals
         where position = %s
           and season = %s

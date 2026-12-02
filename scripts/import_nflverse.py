@@ -16,6 +16,8 @@ URL = (
     "stats_player/stats_player_reg_{season}.csv"
 )
 
+DEFAULT_POSITIONS = {"QB", "RB", "WR", "TE"}
+
 
 def integer(row: dict[str, str], name: str) -> int:
     value = row.get(name, "")
@@ -30,7 +32,11 @@ def decimal(row: dict[str, str], name: str) -> float | None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("season", type=int, help="NFL season, for example 2024")
-    parser.add_argument("--all-positions", action="store_true")
+    parser.add_argument(
+        "--all-positions",
+        action="store_true",
+        help="import every position instead of the default QB/RB/WR/TE set",
+    )
     args = parser.parse_args()
 
     database_url = os.environ.get("DATABASE_URL")
@@ -45,7 +51,7 @@ def main() -> None:
 
     rows = list(csv.DictReader(io.StringIO(text)))
     if not args.all_positions:
-        rows = [row for row in rows if row.get("position") == "QB"]
+        rows = [row for row in rows if row.get("position") in DEFAULT_POSITIONS]
 
     player_sql = """
         insert into public.players
