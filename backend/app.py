@@ -31,6 +31,32 @@ PLAYER_COLUMNS = """
 """
 
 
+@app.get("/api/seasons")
+def get_seasons():
+    """Return regular seasons that have player statistics."""
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        return jsonify({"error": "Server is missing DATABASE_URL"}), 500
+
+    sql = """
+        select distinct season
+        from public.player_season_totals
+        where season_type = 'REG'
+        order by season desc
+    """
+
+    try:
+        with psycopg.connect(database_url) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(sql)
+                seasons = [row[0] for row in cursor.fetchall()]
+    except psycopg.Error:
+        app.logger.exception("Database query failed")
+        return jsonify({"error": "Could not query the database"}), 500
+
+    return jsonify({"count": len(seasons), "seasons": seasons})
+
+
 @app.get("/api/players")
 def get_players():
     """Return player statistics filtered by position, season, and name.
