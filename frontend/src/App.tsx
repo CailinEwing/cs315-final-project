@@ -22,6 +22,7 @@ import {
   YAxis,
 } from 'recharts'
 import './app.css'
+import { API_BASE } from './comparisonApi'
 import PlayerComparison from './PlayerComparison'
 type Position = 'All' | 'QB' | 'RB' | 'WR' | 'TE'
 
@@ -103,7 +104,7 @@ function App() {
         const responses = await Promise.all(
           positionsToFetch.map(async (selectedPosition) => {
             const response = await fetch(
-              `http://127.0.0.1:5000/api/players?position=${selectedPosition}&season=${season}`
+              `${API_BASE}/players?position=${selectedPosition}&season=${season}`
             )
 
             if (!response.ok) {

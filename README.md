@@ -62,3 +62,29 @@ default to season 2024; player lists default to position QB.
 
 Major function purposes are described in the Python docstrings. The database
 schema is in `supabase/migrations/`, and the data importer is in `scripts/`.
+
+## Deploy to Vercel
+
+Deploy this repository as two Vercel projects from the same GitHub branch.
+
+### Backend project
+
+1. Import the repository into Vercel and leave the Root Directory at `.`.
+2. Select the Flask framework preset if Vercel does not detect it.
+3. Add `DATABASE_URL` under Project Settings, Environment Variables.
+4. Deploy and verify `https://YOUR-BACKEND.vercel.app/api/seasons`.
+
+Vercel loads the Flask application from `backend.app:app`, as configured in
+`pyproject.toml`.
+
+### Frontend project
+
+1. Import the same repository into a second Vercel project.
+2. Set its Root Directory to `frontend` and use the Vite framework preset.
+3. Add `VITE_API_BASE_URL` with the value
+   `https://YOUR-BACKEND.vercel.app/api`.
+4. Deploy the frontend.
+
+Vite embeds `VITE_API_BASE_URL` during the build, so redeploy the frontend
+after changing that variable. Local development continues to use
+`http://127.0.0.1:5000/api` when the variable is not set.
