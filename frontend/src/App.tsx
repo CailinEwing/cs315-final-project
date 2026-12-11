@@ -20,7 +20,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import './App.css'
+import './app.css'
 
 type Position = 'All' | 'QB' | 'RB' | 'WR' | 'TE'
 
