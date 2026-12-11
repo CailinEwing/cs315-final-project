@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   Activity,
+  ArrowLeftRight,
   ArrowUpRight,
   BarChart3,
   ChevronDown,
@@ -20,8 +21,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import './App.css'
-
+import './app.css'
+import PlayerComparison from './PlayerComparison'
 type Position = 'All' | 'QB' | 'RB' | 'WR' | 'TE'
 
 type Player = {
@@ -56,6 +57,30 @@ type ApiResponse = {
 }
 
 function App() {
+  const [activeSection, setActiveSection] = useState(
+    window.location.hash.slice(1) || 'dashboard'
+  )
+
+  useEffect(() => {
+    function updateSection() {
+      setActiveSection(
+        window.location.hash.slice(1) || 'dashboard'
+      )
+    }
+
+    window.addEventListener('hashchange', updateSection)
+
+    return () =>
+      window.removeEventListener('hashchange', updateSection)
+  }, [])
+
+  const sectionNames: Record<string, string> = {
+    dashboard: 'Dashboard',
+    players: 'Players',
+    statistics: 'Statistics',
+    comparison: 'Compare Players',
+  }
+
   const [position, setPosition] = useState<Position>('All')
   const [search, setSearch] = useState('')
   const [season, setSeason] = useState('2024')
@@ -181,17 +206,22 @@ function App() {
 
         <div className="nav-label">WORKSPACE</div>
         <nav className="navigation">
-          <a className="nav-item active" href="#dashboard">
+          <a className={activeSection === "dashboard" ? "nav-item active" : "nav-item"} href="#dashboard">
             <LayoutDashboard size={18} />
             <span>Dashboard</span>
           </a>
-          <a className="nav-item" href="#players">
+          <a className={activeSection === "players" ? "nav-item active" : "nav-item"} href="#players">
             <Users size={18} />
             <span>Players</span>
           </a>
-          <a className="nav-item" href="#statistics">
+          <a className={activeSection === "statistics" ? "nav-item active" : "nav-item"} href="#statistics">
             <BarChart3 size={18} />
             <span>Statistics</span>
+          </a>
+
+          <a className={activeSection === "comparison" ? "nav-item active" : "nav-item"} href="#comparison">
+            <ArrowLeftRight size={18} />
+            <span>Compare Players</span>
           </a>
         </nav>
 
@@ -209,7 +239,7 @@ function App() {
 
       <main className="main-content" id="dashboard">
         <header className="topbar">
-          <div className="breadcrumb">Workspace <span>/</span> Dashboard</div>
+          <div className="breadcrumb">Workspace <span>/</span> {sectionNames[activeSection] || 'Dashboard'}</div>
           <div className="topbar-right">
             <span className="live-indicator">
               <i /> {isLoading ? 'LOADING DATA' : error ? 'API ERROR' : 'LIVE DATABASE'}
@@ -407,6 +437,10 @@ function App() {
               <span>Showing {filteredPlayers.length} database players</span>
               <span>{season} NFL statistics • Flask API</span>
             </div>
+          </section>
+
+          <section id="comparison">
+            <PlayerComparison />
           </section>
 
           <footer className="footer">

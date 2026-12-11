@@ -5,3 +5,12 @@ __pycache__/
 supabase/.temp/
 supabase/.branches/
 
+
+# Frontend dependencies and generated builds
+node_modules/
+dist/
+
+# Local environment files
+.env
+.venv/
+.DS_Store
